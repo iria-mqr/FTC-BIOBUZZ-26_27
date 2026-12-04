@@ -50,7 +50,7 @@ public class SimpleDriveTrain {
             imu.resetYaw();
         }
 
-        yawAngle = imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+        yawAngle = -(imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
 
         drive = -gamepad.left_stick_y;
         strafe = -gamepad.left_stick_x;
@@ -59,10 +59,20 @@ public class SimpleDriveTrain {
         double adjustedDrive = drive * Math.cos(Math.toRadians(yawAngle)) - strafe * Math.sin(Math.toRadians(yawAngle));
         double adjustedStrafe = drive * Math.sin(Math.toRadians(yawAngle)) + strafe * Math.cos(Math.toRadians(yawAngle));
 
-        double frontLeftPower = (adjustedDrive + adjustedStrafe + rotate);
-        double frontRightPower = (adjustedDrive - adjustedStrafe - rotate);
-        double backLeftPower = (adjustedDrive - adjustedStrafe + rotate);
-        double backRightPower = (adjustedDrive + adjustedStrafe - rotate);
+        double frontLeftPower = (adjustedDrive + adjustedStrafe - rotate);
+        double frontRightPower = (adjustedDrive - adjustedStrafe + rotate);
+        double backLeftPower = (adjustedDrive - adjustedStrafe - rotate);
+        double backRightPower = (adjustedDrive + adjustedStrafe + rotate);
+
+        double maxPower = Math.max(1.0, Math.max(
+                Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower)),
+                Math.max(Math.abs(backLeftPower), Math.abs(backRightPower))
+        ));
+
+        frontLeftPower /= maxPower;
+        frontRightPower /= maxPower;
+        backLeftPower /= maxPower;
+        backRightPower /= maxPower;
 
         //Power
         frontLeft.setPower(frontLeftPower);
@@ -71,6 +81,7 @@ public class SimpleDriveTrain {
         backRight.setPower(backRightPower);
 
         telemetry.addData("yaw",yawAngle);
+        telemetry.addData("Joystick rotate", gamepad.right_stick_x);
     }
 
 }

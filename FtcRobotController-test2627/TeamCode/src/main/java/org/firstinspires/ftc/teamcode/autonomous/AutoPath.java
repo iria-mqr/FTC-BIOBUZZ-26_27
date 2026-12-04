@@ -28,12 +28,12 @@ public class AutoPath extends LinearOpMode {
 
     private final Pose start = poseFactory.of(86.571, 133.9961, 270);
     private final Pose startingShoot = poseFactory.of(84.4807, 113.6881, 270);
-    private final Pose takeFlowerLeft = poseFactory.of(127.6044, 94.3589, 0);
-    private final Pose takeFlowerLeftSegment1Start = poseFactory.of(127.6044, 94.3589, 270);
-    private final Pose takeFlowerLeftSegment1End = poseFactory.of(127.6044, 94.3589, -45);
-    private final Pose takeFlowerLeftSegment3Start = poseFactory.of(127.6044, 94.3589, -24.1432);
-    private final Pose takeFlowerLeftSegment3End = poseFactory.of(127.6044, 94.3589, 0);
-    private final Pose takeFlowerLeftSegment4Heading = poseFactory.of(127.6044, 94.3589, 0);
+    private final Pose takeFlowerLeft = poseFactory.of(127, 94.3589, 0);
+    private final Pose takeFlowerLeftSegment1Start = poseFactory.of(127, 94.3589, 270);
+    private final Pose takeFlowerLeftSegment1End = poseFactory.of(127, 94.3589, -45);
+    private final Pose takeFlowerLeftSegment3Start = poseFactory.of(127, 94.3589, -24.1432);
+    private final Pose takeFlowerLeftSegment3End = poseFactory.of(127, 94.3589, 0);
+    private final Pose takeFlowerLeftSegment4Heading = poseFactory.of(127, 94.3589, 0);
     private final Pose shootBack = poseFactory.of(94.4721, 22.6994, -90);
     private final Pose shootBackSegment1Heading = poseFactory.of(94.4721, 22.6994, 0);
     private final Pose shootBackSegment2Start = poseFactory.of(94.4721, 22.6994, 0);
@@ -42,27 +42,41 @@ public class AutoPath extends LinearOpMode {
     private final Pose shootBackSegment4End = poseFactory.of(94.4721, 22.6994, 270);
     private final Pose takeFlowerBack = poseFactory.of(94.6987, 15.0828, 270);
     private final Pose shootBack2 = poseFactory.of(94.4388, 24.4327, 270);
-    private final Pose across = poseFactory.of(125.1578, 90.1498, 0);
-    private final Pose acrossSegment1Start = poseFactory.of(125.1578, 90.1498, 270);
-    private final Pose acrossSegment1End = poseFactory.of(125.1578, 90.1498, -115);
-    private final Pose acrossSegment3Start = poseFactory.of(125.1578, 90.1498, -115.0534);
-    private final Pose acrossSegment3End = poseFactory.of(125.1578, 90.1498, 0);
-    private final Pose pickFour = poseFactory.of(135.6298, 135.2156, 90);
+    private final Pose across = poseFactory.of(121, 90.1498, 0);
+    private final Pose acrossSegment1Start = poseFactory.of(121, 90.1498, 270);
+    private final Pose acrossSegment1End = poseFactory.of(121, 90.1498, -115);
+    private final Pose acrossSegment3Start = poseFactory.of(121, 90.1498, -115.0534);
+    private final Pose acrossSegment3End = poseFactory.of(121, 90.1498, 0);
+    private final Pose pickFour = poseFactory.of(133, 133, 90);
     private final Pose lastShoot = poseFactory.of(84.2365, 113.9768, 22.4533);
     private final Pose lastShootSegment1Start = poseFactory.of(84.2365, 113.9768, 90);
     private final Pose lastShootSegment1End = poseFactory.of(84.2365, 113.9768, 27);
 
     // Autonomous routine
+    // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                follow(follower, startingShoot()),
-                follow(follower, takeFlowerLeft()),
-                follow(follower, shootBack()),
-                follow(follower, takeFlowerBack()),
-                follow(follower, shootBack2()),
-                follow(follower, across()),
-                follow(follower, pickFour()),
-                follow(follower, lastShoot())
+            follow(follower, startingShoot()),
+            waitMs(300),
+
+            follow(follower, takeFlowerLeft()),
+            waitMs(300),
+
+            follow(follower, shootBack()),
+            waitMs(300),
+
+            follow(follower, takeFlowerBack()),
+            waitMs(300),
+
+            follow(follower, shootBack2()),
+            waitMs(300),
+
+            follow(follower, across()),
+
+            follow(follower, pickFour()),
+            waitMs(300),
+
+            follow(follower, lastShoot())
         );
     }
 
@@ -114,7 +128,7 @@ public class AutoPath extends LinearOpMode {
     }
 
     public Path across() {
-        return Paths.line(shootBack2, across).heading(Interpolator.piecewise().until(0.1492, Interpolator.linear(acrossSegment1Start, acrossSegment1End)).until(0.6927, Interpolator.tangent.reverse()).until(1, Interpolator.linear(acrossSegment3Start, acrossSegment3End)));
+        return Paths.line(shootBack2, across).heading(Interpolator.piecewise().until(0.4, Interpolator.linear(acrossSegment1Start, acrossSegment1End)).until(0.6, Interpolator.tangent.reverse()).until(1, Interpolator.linear(acrossSegment3Start, acrossSegment3End)));
     }
 
     public Path pickFour() {
