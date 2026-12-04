@@ -50,10 +50,10 @@ public class SimpleDriveTrain {
             imu.resetYaw();
         }
 
-        yawAngle = -(imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
+        yawAngle = (imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES));
 
         drive = -gamepad.left_stick_y;
-        strafe = -gamepad.left_stick_x;
+        strafe = gamepad.left_stick_x;
         rotate = -gamepad.right_stick_x;
 
         double adjustedDrive = drive * Math.cos(Math.toRadians(yawAngle)) - strafe * Math.sin(Math.toRadians(yawAngle));
