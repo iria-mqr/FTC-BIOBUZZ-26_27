@@ -18,11 +18,16 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.pedropathing.paths.interpolator.Interpolator;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import org.firstinspires.ftc.teamcode.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.util.Constants.Alliance;
 
 @Autonomous(name = "AutoPath", group = "Autonomous")
 public class AutoPath extends LinearOpMode {
 
     private Follower follower;
+    public Intake intake;
+    public Shooter shooter;
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
@@ -53,39 +58,45 @@ public class AutoPath extends LinearOpMode {
     private final Pose lastShootSegment1End = poseFactory.of(84.2365, 113.9768, 27);
 
     // Autonomous routine
-    // Autonomous routine
     public Command autoRoutine() {
         return sequential(
             follow(follower, startingShoot()),
+            instant(() -> shooter.aim(follower.pose(), Alliance.BLUE)),
             waitMs(300),
 
             follow(follower, takeFlowerLeft()),
-            waitMs(300),
+            instant(() -> intake.intake.setVelocity(1500)),
+            waitMs(500),
+            instant(() -> intake.intake.setVelocity(0)),
 
             follow(follower, shootBack()),
+            instant(() -> shooter.aim(follower.pose(), Alliance.BLUE)),
             waitMs(300),
 
             follow(follower, takeFlowerBack()),
-            waitMs(300),
+            instant(() -> intake.intake.setVelocity(1500)),
+            waitMs(500),
+            instant(() -> intake.intake.setVelocity(0)),
 
             follow(follower, shootBack2()),
+            instant(() -> shooter.aim(follower.pose(), Alliance.BLUE)),
             waitMs(300),
 
             follow(follower, across()),
 
             follow(follower, pickFour()),
-            waitMs(300),
+            instant(() -> intake.intake.setVelocity(1500)),
+            waitMs(500),
+            instant(() -> intake.intake.setVelocity(0)),
 
-            follow(follower, lastShoot())
+            follow(follower, lastShoot()),
+            instant(() -> shooter.aim(follower.pose(), Alliance.BLUE))
         );
     }
 
     @Override
     public void runOpMode() {
-        Scheduler.reset();
-        follower = Constants.create(hardwareMap);
-        follower.setPose(start);
-        follower.update();
+        initialize();
 
         waitForStart();
         schedule(autoRoutine());
@@ -105,6 +116,15 @@ public class AutoPath extends LinearOpMode {
 
             telemetry.update();
         }
+    }
+
+    public void initialize(){
+        Scheduler.reset();
+        follower = Constants.create(hardwareMap);
+        follower.setPose(start);
+        follower.update();
+
+        intake = new Intake(hardwareMap);
     }
 
     public Path startingShoot() {

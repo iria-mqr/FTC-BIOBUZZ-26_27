@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.util.Debouncer;
 
 public class Intake {
     //variables
-    private DcMotorEx intake;
+    public DcMotorEx intake;
     private double velocity = 500;
     private boolean intaking;
     private Debouncer intakeDebouncer;
