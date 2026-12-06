@@ -61,7 +61,7 @@ public class AutoPath extends LinearOpMode {
     public Command autoRoutine() {
         return sequential(
             follow(follower, startingShoot()),
-            instant(() -> shooter.aim(follower.pose(), Alliance.BLUE)),
+            //instant(() -> shooter.aim(follower.pose(), Alliance.BLUE)),
             waitMs(300),
 
             follow(follower, takeFlowerLeft()),
@@ -70,7 +70,7 @@ public class AutoPath extends LinearOpMode {
             instant(() -> intake.intake.setVelocity(0)),
 
             follow(follower, shootBack()),
-            instant(() -> shooter.aim(follower.pose(), Alliance.BLUE)),
+            //instant(() -> shooter.aim(follower.pose(), Alliance.BLUE)),
             waitMs(300),
 
             follow(follower, takeFlowerBack()),
@@ -79,7 +79,7 @@ public class AutoPath extends LinearOpMode {
             instant(() -> intake.intake.setVelocity(0)),
 
             follow(follower, shootBack2()),
-            instant(() -> shooter.aim(follower.pose(), Alliance.BLUE)),
+            //instant(() -> shooter.aim(follower.pose(), Alliance.BLUE)),
             waitMs(300),
 
             follow(follower, across()),
@@ -89,8 +89,8 @@ public class AutoPath extends LinearOpMode {
             waitMs(500),
             instant(() -> intake.intake.setVelocity(0)),
 
-            follow(follower, lastShoot()),
-            instant(() -> shooter.aim(follower.pose(), Alliance.BLUE))
+            follow(follower, lastShoot()) //,
+            //instant(() -> shooter.aim(follower.pose(), Alliance.BLUE))
         );
     }
 
@@ -125,6 +125,7 @@ public class AutoPath extends LinearOpMode {
         follower.update();
 
         intake = new Intake(hardwareMap);
+        shooter = new Shooter(hardwareMap);
     }
 
     public Path startingShoot() {

@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.util.Debouncer;
 import org.firstinspires.ftc.teamcode.util.Constants.Alliance;
 public class Shooter {
     private DcMotorEx shooter;
-    public Servo rotorL, rotorR;
+    //public Servo rotorL, rotorR;
 
     private double velocity = 1500;
     private boolean shooting;
@@ -24,8 +24,9 @@ public class Shooter {
 
     public Shooter(HardwareMap hardwareMap){
         shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        rotorL = hardwareMap.get(Servo.class,"rotorL");
+        /*rotorL = hardwareMap.get(Servo.class,"rotorL");
         rotorR = hardwareMap.get(Servo.class,"rotorR");
+         */
 
         shooterDebouncer = new Debouncer(200);
     }
@@ -65,7 +66,7 @@ public class Shooter {
         }
     }
     public void setPosRotor(double pos){
-        rotorL.setPosition(pos);
-        rotorR.setPosition(pos);
+        //rotorL.setPosition(pos);
+        //rotorR.setPosition(pos);
     }
 }
