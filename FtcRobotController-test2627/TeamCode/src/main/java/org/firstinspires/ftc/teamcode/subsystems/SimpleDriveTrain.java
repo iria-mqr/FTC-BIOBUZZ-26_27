@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
-import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -9,11 +9,12 @@ import com.qualcomm.robotcore.hardware.IMU;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.util.Debouncer;
 
 public class SimpleDriveTrain {
     //variables
-    private DcMotor frontLeft, frontRight, backLeft, backRight;
+    private DcMotorEx frontLeft, frontRight, backLeft, backRight;
     private double drive = 0;
     private double strafe = 0;
     private double rotate = 0;
@@ -23,15 +24,22 @@ public class SimpleDriveTrain {
 
 
     public SimpleDriveTrain(HardwareMap hardwareMap){
+<<<<<<< Updated upstream
         frontLeft = hardwareMap.get(DcMotor.class, "FrontLeft");
         frontRight = hardwareMap.get(DcMotor.class, "FrontRight");
         backLeft = hardwareMap.get(DcMotor.class, "BackLeft");
         backRight = hardwareMap.get(DcMotor.class, "BackRight");
+=======
+        frontLeft = hardwareMap.get(DcMotorEx.class, "FrontLeft");
+        frontRight = hardwareMap.get(DcMotorEx.class, "FrontRight");
+        backLeft = hardwareMap.get(DcMotorEx.class, "BackLeft");
+        backRight = hardwareMap.get(DcMotorEx.class, "BackRight");
+>>>>>>> Stashed changes
 
-        frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        frontLeft.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        frontRight.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        backLeft.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
+        backRight.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
 
@@ -82,6 +90,23 @@ public class SimpleDriveTrain {
 
         telemetry.addData("yaw",yawAngle);
         telemetry.addData("Joystick rotate", gamepad.right_stick_x);
+    }
+
+    public void Prueba(Gamepad gamepad, Telemetry telemetry){
+        frontLeft.setPower(1);
+        frontRight.setPower(1);
+        backLeft.setPower(1);
+        backRight.setPower(1);
+
+        telemetry.addData("frontLeft v",frontLeft.getVelocity());
+        telemetry.addData("frontRight v",frontRight.getVelocity());
+        telemetry.addData("backLeft v",backLeft.getVelocity());
+        telemetry.addData("backRight v",backRight.getVelocity());
+
+        telemetry.addData("frontLeft",frontLeft.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("frontRight",frontRight.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("backLeft",backLeft.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("backRight",backRight.getCurrent(CurrentUnit.AMPS));
     }
 
 }
