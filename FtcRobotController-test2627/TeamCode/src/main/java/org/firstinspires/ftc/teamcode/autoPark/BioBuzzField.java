@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.autoPark;
 
 import com.pedropathing.math.Pose;
-
 import org.firstinspires.ftc.teamcode.util.GlobalConstants;
 
 import java.util.ArrayList;
@@ -11,19 +10,14 @@ public class BioBuzzField {
 
     public static final double FIELD_SIZE = 144.0;
 
-    // Destinos de PARK
     // BLUE: Loading Zone inferior derecha
     // RED: Loading Zone superior izquierda
 
     public static final Pose HOME_BLUE =
-            new Pose(130, 36, Math.toRadians(180));
+            new Pose(130, 48, Math.toRadians(180));
 
     public static final Pose HOME_RED =
-            new Pose(15, 108, Math.toRadians(0));
-
-    // Obstáculos fijos del campo.
-    // Las coordenadas son aproximadas y deben comprobarse
-    // con el CAD y las dimensiones del campo de competición.
+            new Pose(15, 96, Math.toRadians(0));
 
     public static List<AStarPlanner.Rectangle> getObstacles() {
 

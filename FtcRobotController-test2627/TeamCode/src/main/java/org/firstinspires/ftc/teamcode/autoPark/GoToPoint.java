@@ -1,4 +1,3 @@
-
 package org.firstinspires.ftc.teamcode.autoPark;
 
 import com.pedropathing.api.PoseFactory;
@@ -24,78 +23,174 @@ public class GoToPoint {
         this.planner = planner;
     }
 
+    /*
+     * Calcula una ruta A* y comienza a seguirla.
+     *
+     * Si el robot está demasiado cerca de un obstáculo:
+     * 1. Busca un punto de escape.
+     * 2. Se desplaza hasta él manteniendo el heading actual.
+     * 3. Calcula la ruta A* desde el punto de escape.
+     */
     public boolean goTo(Pose target) {
+
+        if (target == null) {
+            return false;
+        }
 
         Pose current = follower.pose();
 
-        // Calcular ruta desde la posición actual.
-        List<Pose> points = planner.findPath(current, target);
+        List<Path> segments = new ArrayList<>();
+
+        Pose routeStart = current;
+
+        // -----------------------------------------
+        // FASE 1: APARTARSE DEL OBSTÁCULO
+        // -----------------------------------------
+
+        if (planner.needsEscape(current)) {
+
+            Pose escapePoint = planner.findEscapePoint(current);
+
+            if (escapePoint == null) {
+                return false;
+            }
+
+            // Mantener la orientación actual durante el escape.
+            Pose escapeStart = poseFactory.of(
+                    current.x(),
+                    current.y(),
+                    current.heading()
+            );
+
+            Pose escapeEnd = poseFactory.of(
+                    escapePoint.x(),
+                    escapePoint.y(),
+                    current.heading()
+            );
+
+            Path escapePath = line(
+                    escapeStart,
+                    escapeEnd
+            ).linear(
+                    escapeStart,
+                    escapeEnd
+            );
+
+            segments.add(escapePath);
+
+            // A partir de aquí, A* comienza en el punto seguro.
+            routeStart = escapeEnd;
+        }
+
+        // -----------------------------------------
+        // FASE 2: CALCULAR LA RUTA A*
+        // -----------------------------------------
+
+        List<Pose> points = planner.findPath(
+                routeStart,
+                target
+        );
 
         if (points == null || points.size() < 2) {
             return false;
         }
 
-        // Reconstruir los Poses con sus headings.
-        List<Pose> correctedPoints = new ArrayList<>();
+        double currentHeading = routeStart.heading();
 
-        for (int i = 0; i < points.size(); i++) {
+        // -----------------------------------------
+        // FASE 3: CONSTRUIR LOS TRAMOS
+        // -----------------------------------------
+
+        for (int i = 0; i < points.size() - 1; i++) {
 
             Pose point = points.get(i);
+            Pose next = points.get(i + 1);
 
-            double heading;
+            double dx = next.x() - point.x();
+            double dy = next.y() - point.y();
 
-            if (i == points.size() - 1) {
+            // Dirección geométrica del tramo.
+            double desiredHeading = Math.atan2(dy, dx);
 
-                // Heading final del destino.
-                heading = target.heading();
+            // Opción de avanzar.
+            double forwardHeading = desiredHeading;
 
-            } else if (i == 0) {
+            // Opción de retroceder.
+            double backwardHeading = desiredHeading + Math.PI;
 
-                // Mantener la orientación actual al comenzar.
-                heading = current.heading();
+            // Diferencias angulares normalizadas.
+            double forwardDifference = normalizeAngle(
+                    forwardHeading - currentHeading
+            );
+
+            double backwardDifference = normalizeAngle(
+                    backwardHeading - currentHeading
+            );
+
+            // Elegir el giro más pequeño.
+            double selectedHeading;
+
+            if (Math.abs(forwardDifference)
+                    <= Math.abs(backwardDifference)) {
+
+                selectedHeading =
+                        currentHeading + forwardDifference;
 
             } else {
 
-                // Orientación hacia el siguiente punto.
-                Pose next = points.get(i + 1);
-
-                double dx = next.x() - point.x();
-                double dy = next.y() - point.y();
-
-                heading = Math.atan2(dy, dx);
+                selectedHeading =
+                        currentHeading + backwardDifference;
             }
 
-            correctedPoints.add(
-                    poseFactory.of(point.x(), point.y(), heading)
+            Pose start = poseFactory.of(
+                    point.x(),
+                    point.y(),
+                    selectedHeading
             );
-        }
 
-        // Crear los segmentos de PedroPathing.
-        List<Path> segments = new ArrayList<>();
+            Pose end = poseFactory.of(
+                    next.x(),
+                    next.y(),
+                    selectedHeading
+            );
 
-        for (int i = 0; i < correctedPoints.size() - 1; i++) {
-
-            Pose start = correctedPoints.get(i);
-            Pose end = correctedPoints.get(i + 1);
-
-            Path segment = line(start, end).linear(start, end);
+            Path segment = line(
+                    start,
+                    end
+            ).linear(
+                    start,
+                    end
+            );
 
             segments.add(segment);
+
+            currentHeading = selectedHeading;
         }
 
         if (segments.isEmpty()) {
             return false;
         }
 
-        // Unir todos los segmentos.
+        // Unir todos los tramos en una sola ruta.
         Path completePath = path(
                 segments.toArray(new Path[0])
         );
 
-        // Ejecutar la ruta.
         follower.follow(completePath);
 
         return true;
+    }
+
+    private double normalizeAngle(double angle) {
+
+        return Math.atan2(
+                Math.sin(angle),
+                Math.cos(angle)
+        );
+    }
+
+    public void update() {
+        follower.update();
     }
 
     public void cancel() {

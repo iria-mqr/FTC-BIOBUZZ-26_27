@@ -12,9 +12,8 @@ public class AStarPlanner {
     private static final int GRID_COUNT =
             (int) (FIELD_SIZE / GRID_SIZE);
 
-    // Ajusta estos valores al tamaño real de tu robot.
     private static final double ROBOT_RADIUS = 7.5;
-    private static final double SAFETY_MARGIN = 1.5;
+    private static final double SAFETY_MARGIN = 2.5;
 
     private final double obstacleMargin =
             ROBOT_RADIUS + SAFETY_MARGIN;
@@ -136,6 +135,155 @@ public class AStarPlanner {
         return false;
     }
 
+    // Comprueba si el robot necesita apartarse antes de iniciar A*.
+    public boolean needsEscape(Pose pose) {
+
+        return pose != null && isBlocked(pose.x(), pose.y());
+    }
+
+    /*
+     * Distancia libre respecto a paredes y obstáculos.
+     * Un valor negativo indica que está dentro del margen de seguridad.
+     */
+    private double clearanceAt(double x, double y) {
+
+        double clearance = Math.min(
+                Math.min(x, FIELD_SIZE - x),
+                Math.min(y, FIELD_SIZE - y)
+        ) - obstacleMargin;
+
+        for (Rectangle rectangle : obstacles) {
+
+            double dx = Math.max(
+                    Math.max(rectangle.minX - x, 0),
+                    x - rectangle.maxX
+            );
+
+            double dy = Math.max(
+                    Math.max(rectangle.minY - y, 0),
+                    y - rectangle.maxY
+            );
+
+            double distance = Math.hypot(dx, dy);
+
+            // Si el punto está dentro del rectángulo,
+            // calculamos una distancia negativa.
+            if (x >= rectangle.minX && x <= rectangle.maxX
+                    && y >= rectangle.minY && y <= rectangle.maxY) {
+
+                double insideDistance = Math.min(
+                        Math.min(x - rectangle.minX,
+                                rectangle.maxX - x),
+                        Math.min(y - rectangle.minY,
+                                rectangle.maxY - y)
+                );
+
+                distance = -insideDistance;
+            }
+
+            clearance = Math.min(
+                    clearance,
+                    distance - obstacleMargin
+            );
+        }
+
+        return clearance;
+    }
+
+    /*
+     * Busca un punto seguro al que desplazarse desde la posición inicial.
+     *
+     * Devuelve null si no encuentra una dirección de escape válida.
+     */
+    public Pose findEscapePoint(Pose start) {
+
+        if (start == null || !needsEscape(start)) {
+            return null;
+        }
+
+        double startX = start.x();
+        double startY = start.y();
+
+        double initialClearance = clearanceAt(startX, startY);
+
+        // Se prueban 32 direcciones.
+        final int directionCount = 32;
+
+        // Se buscan puntos desde 2 hasta 40 pulgadas.
+        for (double radius = 2.0; radius <= 40.0; radius += 2.0) {
+
+            Pose bestPoint = null;
+            double bestClearance = Double.NEGATIVE_INFINITY;
+
+            for (int i = 0; i < directionCount; i++) {
+
+                double angle = 2.0 * Math.PI * i / directionCount;
+
+                double targetX = startX + Math.cos(angle) * radius;
+                double targetY = startY + Math.sin(angle) * radius;
+
+                // El punto final debe estar completamente despejado.
+                if (isBlocked(targetX, targetY)) {
+                    continue;
+                }
+
+                // Comprobar que durante el desplazamiento
+                // no nos acercamos más a una pared u obstáculo.
+                boolean valid = true;
+
+                int steps = Math.max(
+                        1,
+                        (int) Math.ceil(radius / 1.0)
+                );
+
+                double previousClearance = initialClearance;
+
+                for (int step = 1; step <= steps; step++) {
+
+                    double t = (double) step / steps;
+
+                    double x = startX + (targetX - startX) * t;
+                    double y = startY + (targetY - startY) * t;
+
+                    double currentClearance = clearanceAt(x, y);
+
+                    if (currentClearance < previousClearance - 0.75) {
+                        valid = false;
+                        break;
+                    }
+
+                    previousClearance = currentClearance;
+                }
+
+                if (!valid) {
+                    continue;
+                }
+
+                double finalClearance =
+                        clearanceAt(targetX, targetY);
+
+                if (finalClearance > bestClearance) {
+
+                    bestClearance = finalClearance;
+
+                    bestPoint = new Pose(
+                            targetX,
+                            targetY,
+                            start.heading()
+                    );
+                }
+            }
+
+            // Al encontrar una posición segura, no seguimos
+            // buscando desplazamientos más largos.
+            if (bestPoint != null) {
+                return bestPoint;
+            }
+        }
+
+        return null;
+    }
+
     private boolean isBlockedCell(int x, int y) {
 
         return isBlocked(
@@ -192,6 +340,10 @@ public class AStarPlanner {
     }
 
     public List<Pose> findPath(Pose start, Pose goal) {
+
+        if (start == null || goal == null) {
+            return null;
+        }
 
         if (isBlocked(start.x(), start.y())
                 || isBlocked(goal.x(), goal.y())) {
@@ -334,45 +486,61 @@ public class AStarPlanner {
             List<Pose> gridPath
     ) {
 
+        List<Pose> points = new ArrayList<>();
+
+        points.add(start);
+
+        for (Pose pose : gridPath) {
+
+            Pose last = points.get(points.size() - 1);
+
+            if (Math.hypot(
+                    pose.x() - last.x(),
+                    pose.y() - last.y()
+            ) > 0.01) {
+                points.add(pose);
+            }
+        }
+
+        Pose last = points.get(points.size() - 1);
+
+        if (Math.hypot(
+                goal.x() - last.x(),
+                goal.y() - last.y()
+        ) > 0.01) {
+            points.add(goal);
+        }
+
+        // STRING PULLING
         List<Pose> result = new ArrayList<>();
 
-        result.add(start);
+        int current = 0;
+        result.add(points.get(current));
 
-        int index = 0;
+        while (current < points.size() - 1) {
 
-        while (index < gridPath.size() - 1) {
+            int farthest = -1;
 
-            int farthest = index + 1;
+            for (int j = points.size() - 1; j > current; j--) {
 
-            for (int j = index + 1; j < gridPath.size(); j++) {
-
-                Pose a = gridPath.get(index);
-                Pose b = gridPath.get(j);
+                Pose a = points.get(current);
+                Pose b = points.get(j);
 
                 if (isSegmentClear(
                         a.x(), a.y(),
                         b.x(), b.y()
                 )) {
                     farthest = j;
-                } else {
                     break;
                 }
             }
 
-            result.add(gridPath.get(farthest));
+            if (farthest == -1) {
+                return null;
+            }
 
-            index = farthest;
-        }
-
-        Pose last = result.get(result.size() - 1);
-
-        if (isSegmentClear(
-                last.x(), last.y(),
-                goal.x(), goal.y()
-        )) {
-            result.add(goal);
-        } else {
-            return null;
+            result.add(points.get(farthest));
+            current = farthest;
         }
 
         return result;
