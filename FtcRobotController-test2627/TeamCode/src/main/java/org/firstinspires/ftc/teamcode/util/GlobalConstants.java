@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.util;
 
-public class Constants {
+public class GlobalConstants {
     public enum Alliance {
         BLUE,
         RED
