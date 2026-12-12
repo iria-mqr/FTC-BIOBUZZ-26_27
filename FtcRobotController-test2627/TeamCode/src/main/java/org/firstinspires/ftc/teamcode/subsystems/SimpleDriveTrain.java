@@ -3,6 +3,9 @@ package org.firstinspires.ftc.teamcode.subsystems;
 
 import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.ManualDrive;
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -21,34 +24,40 @@ import com.pedropathing.math.Pose;
 
 public class SimpleDriveTrain {
     //variables
-    private DcMotor frontLeft, frontRight, backLeft, backRight;
-    private double drive = 0;
-    private double strafe = 0;
-    private double rotate = 0;
-    private IMU imu;
-    private  double yawAngle;
     private Debouncer resetDebouncer;
 
 
-    public SimpleDriveTrain(HardwareMap hardwareMap){
-        frontLeft = hardwareMap.get(DcMotor.class, "FrontLeft");
-        frontRight = hardwareMap.get(DcMotor.class, "FrontRight");
-        backLeft = hardwareMap.get(DcMotor.class, "BackLeft");
-        backRight = hardwareMap.get(DcMotor.class, "BackRight");
+    private final Follower follower;
+    private final GoToPoint goToPoint;
 
-        frontLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        frontRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backLeft.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        backRight.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        frontLeft.setDirection(DcMotorSimple.Direction.REVERSE);
-        backLeft.setDirection(DcMotorSimple.Direction.REVERSE);
+    private final PoseFactory poseFactory = PoseFactory.degrees();
 
-        imu = hardwareMap.get(IMU.class, "imu");
-        IMU.Parameters parameters = new IMU.Parameters(new RevHubOrientationOnRobot(
-                RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
-                RevHubOrientationOnRobot.UsbFacingDirection.UP
-        ));
-        imu.initialize(parameters);
+
+    private final GlobalConstants.Alliance alliance;
+
+    private boolean previousHomeButton = false;
+
+    // COORDENADAS DE EJEMPLO.
+    // Sustituir por las coordenadas definitivas del CAD.
+    private Pose initialPose;
+
+    public SimpleDriveTrain(
+            HardwareMap hardwareMap,
+            AStarPlanner planner,
+            GlobalConstants.Alliance alliance,
+            Pose initialPose
+    ) {
+
+        this.alliance = alliance;
+
+        // Crear PedroPathing.
+        follower = Constants.create(hardwareMap);
+
+        // Establecer la posición inicial real.
+        follower.setPose(initialPose);
+        this.initialPose = initialPose;
+        goToPoint = new GoToPoint(follower, planner);
+
         resetDebouncer = new Debouncer(200);
     }
 
