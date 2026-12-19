@@ -24,17 +24,11 @@ public class SimpleDriveTrain {
 
 
     public SimpleDriveTrain(HardwareMap hardwareMap){
-<<<<<<< Updated upstream
-        frontLeft = hardwareMap.get(DcMotor.class, "FrontLeft");
-        frontRight = hardwareMap.get(DcMotor.class, "FrontRight");
-        backLeft = hardwareMap.get(DcMotor.class, "BackLeft");
-        backRight = hardwareMap.get(DcMotor.class, "BackRight");
-=======
         frontLeft = hardwareMap.get(DcMotorEx.class, "FrontLeft");
         frontRight = hardwareMap.get(DcMotorEx.class, "FrontRight");
         backLeft = hardwareMap.get(DcMotorEx.class, "BackLeft");
         backRight = hardwareMap.get(DcMotorEx.class, "BackRight");
->>>>>>> Stashed changes
+
 
         frontLeft.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
         frontRight.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
@@ -93,10 +87,6 @@ public class SimpleDriveTrain {
     }
 
     public void Prueba(Gamepad gamepad, Telemetry telemetry){
-        frontLeft.setPower(1);
-        frontRight.setPower(1);
-        backLeft.setPower(1);
-        backRight.setPower(1);
 
         telemetry.addData("frontLeft v",frontLeft.getVelocity());
         telemetry.addData("frontRight v",frontRight.getVelocity());

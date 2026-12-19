@@ -10,7 +10,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.subsystems.SimpleDriveTrain;
 
-@TeleOp
+@TeleOp(name = "Test TeleOp", group = "Test")
+
 public class testTeleOpMode extends OpMode {
     SimpleDriveTrain driveTrain;
     Intake intake;
