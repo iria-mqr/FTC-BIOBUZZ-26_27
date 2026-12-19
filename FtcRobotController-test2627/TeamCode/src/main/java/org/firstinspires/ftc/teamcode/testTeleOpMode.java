@@ -15,7 +15,8 @@ import org.firstinspires.ftc.teamcode.util.GlobalConstants;
 
 import java.util.List;
 
-@TeleOp
+@TeleOp(name = "Test TeleOp", group = "Test")
+
 public class testTeleOpMode extends OpMode {
 
     private SimpleDriveTrain driveTrain;

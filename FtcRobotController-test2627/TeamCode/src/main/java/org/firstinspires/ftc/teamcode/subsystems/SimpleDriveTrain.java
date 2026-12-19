@@ -21,9 +21,16 @@ import org.firstinspires.ftc.teamcode.util.GlobalConstants;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.qualcomm.robotcore.hardware.IMU;
 
 public class SimpleDriveTrain {
     //variables
+    private DcMotor frontLeft, frontRight, backLeft, backRight;
+    private double drive = 0;
+    private double strafe = 0;
+    private double rotate = 0;
+    private IMU imu;
+    private  double yawAngle;
     private Debouncer resetDebouncer;
 
 
